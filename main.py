@@ -1,4 +1,8 @@
 import os
+# Matikan pengumpulan data anonim CrewAI (seringkali memicu pengecekan API)
+os.environ["OTEL_SDK_DISABLED"] = "true"
+# Beritahu CrewAI untuk tidak mencari kunci OpenAI secara default
+os.environ["OPENAI_API_KEY"] = "na"
 import json
 import ast
 import requests
@@ -22,7 +26,14 @@ USERNAME_IG = "@anandazukhruf"
 llm = ChatGroq(temperature=0.7, groq_api_key=GROQ_API_KEY, model_name="llama-3.3-70b-versatile")
 
 # === 2. AGENTS & TASKS ===
-scout = Agent(role='Tech Scout', goal='Cari topik Fullstack/AI.', backstory='Pakar teknologi.', llm=llm)
+scout = Agent(
+    role='Tech Scout',
+    goal='Cari topik Fullstack/AI.',
+    backstory='Pakar teknologi.',
+    llm=llm,          # WAJIB ADA
+    allow_delegation=False # Tambahkan ini untuk mencegah agen mencoba memanggil agen lain (yang mungkin butuh OpenAI)
+)
+
 # writer = Agent(role='Content Creator', goal='Buat JSON carousel teknis.', backstory='Senior Dev.', llm=llm)
 writer = Agent(
     role='Tech Thought Leader & Marketing Specialist',
@@ -31,7 +42,8 @@ writer = Agent(
     Anda ahli dalam teknik 'Copywriting Provokatif' yang digunakan oleh kreator besar. 
     Gaya bahasa Anda tajam, to-the-point, namun tetap memberikan nilai teknis yang sangat tinggi.""",
     llm=llm,
-    verbose=True
+    verbose=True,
+    allow_delegation=False
 )
 
 t1 = Task(description="Cari satu topik Full-Stack spesifik. Satu baris judul saja.", expected_output='Judul topik.', agent=scout)
@@ -124,12 +136,39 @@ def render_slides(slides_data):
         browser.close()
     return files
 
-def send_telegram(files, caption):
-    # MEMBERSIHKAN TOKEN SECARA AGRESIF
-    # Menghapus spasi, tanda kurung siku, dan karakter pemformatan lainnya
-    clean_token = re.sub(r'[\[\]\(\)\s]', '', str(TELEGRAM_TOKEN))
+# def send_telegram(files, caption):
+#     # MEMBERSIHKAN TOKEN SECARA AGRESIF
+#     # Menghapus spasi, tanda kurung siku, dan karakter pemformatan lainnya
+#     clean_token = re.sub(r'[\[\]\(\)\s]', '', str(TELEGRAM_TOKEN))
     
-    # Menghapus teks sisa jika token Anda terbawa link seperti [https://...]
+#     # Menghapus teks sisa jika token Anda terbawa link seperti [https://...]
+#     if "bot" in clean_token:
+#         clean_token = clean_token.split("bot")[-1]
+    
+#     url = f"https://api.telegram.org/bot{clean_token}/sendMediaGroup"
+    
+#     media = []
+#     for i, f in enumerate(files):
+#         media.append({
+#             'type': 'photo', 
+#             'media': f'attach://{f}', 
+#             'caption': caption if i == 0 else ""
+#         })
+    
+#     files_dict = {f: open(f, 'rb') for f in files}
+#     try:
+#         print(f"📤 Mencoba mengirim ke: {url}") # Untuk cek apakah URL sudah bersih
+#         response = requests.post(url, data={'chat_id': TELEGRAM_CHAT_ID, 'media': json.dumps(media)}, files=files_dict)
+#         response.raise_for_status()
+#         print("🚀 Berhasil dikirim ke Telegram!")
+#     except Exception as e:
+#         print(f"❌ Gagal kirim Telegram: {e}")
+#     finally:
+#         for f in files_dict.values(): f.close()
+
+def send_telegram(files, caption):
+    # Membersihkan token (sudah bagus)
+    clean_token = re.sub(r'[\[\]\(\)\s]', '', str(TELEGRAM_TOKEN))
     if "bot" in clean_token:
         clean_token = clean_token.split("bot")[-1]
     
@@ -140,17 +179,26 @@ def send_telegram(files, caption):
         media.append({
             'type': 'photo', 
             'media': f'attach://{f}', 
-            'caption': caption if i == 0 else ""
+            'caption': caption if i == 0 else "",
+            'parse_mode': 'Markdown' # Tambahkan ini agar teks tebal/hashtag rapi
         })
     
+    # Gunakan context manager untuk membuka file agar otomatis tertutup
     files_dict = {f: open(f, 'rb') for f in files}
     try:
-        print(f"📤 Mencoba mengirim ke: {url}") # Untuk cek apakah URL sudah bersih
-        response = requests.post(url, data={'chat_id': TELEGRAM_CHAT_ID, 'media': json.dumps(media)}, files=files_dict)
+        print(f"📤 Mengirim ke Telegram...")
+        response = requests.post(
+            url, 
+            data={'chat_id': TELEGRAM_CHAT_ID, 'media': json.dumps(media)}, 
+            files=files_dict,
+            timeout=120 # Beri timeout lebih lama karena upload 7 gambar berat
+        )
         response.raise_for_status()
         print("🚀 Berhasil dikirim ke Telegram!")
     except Exception as e:
         print(f"❌ Gagal kirim Telegram: {e}")
+        if response := getattr(e, 'response', None):
+            print(f"Response Error: {response.text}")
     finally:
         for f in files_dict.values(): f.close()
 
