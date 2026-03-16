@@ -1,0 +1,5 @@
+crewai
+langchain_groq
+playwright
+python-dotenv
+requests
