@@ -23,14 +23,15 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 USERNAME_IG = "@anandazukhruf"
 
-llm = ChatGroq(temperature=0.7, groq_api_key=GROQ_API_KEY, model_name="llama-3.3-70b-versatile")
+llmScout = ChatGroq(temperature=0.7, groq_api_key=GROQ_API_KEY, model_name="meta-llama/llama-4-scout-17b-16e-instruct")
+# llmContent = ChatGroq(temperature=0.7, groq_api_key=GROQ_API_KEY, model_name="llama-3.3-70b-versatile")
 
 # === 2. AGENTS & TASKS ===
 scout = Agent(
     role='Tech Scout',
     goal='Cari topik Fullstack/AI.',
     backstory='Pakar teknologi.',
-    llm=llm,          # WAJIB ADA
+    llm=llmScout,          # WAJIB ADA
     allow_delegation=False # Tambahkan ini untuk mencegah agen mencoba memanggil agen lain (yang mungkin butuh OpenAI)
 )
 
@@ -41,7 +42,7 @@ writer = Agent(
     backstory="""Anda adalah seorang Senior Engineer yang bosan dengan konten tutorial membosankan. 
     Anda ahli dalam teknik 'Copywriting Provokatif' yang digunakan oleh kreator besar. 
     Gaya bahasa Anda tajam, to-the-point, namun tetap memberikan nilai teknis yang sangat tinggi.""",
-    llm=llm,
+    llm=llmScout,
     verbose=True,
     allow_delegation=False
 )

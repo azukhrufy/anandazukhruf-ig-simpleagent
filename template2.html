@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carousel Slide</title>
+    
+    <!-- Prism.js for syntax highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+    
+    <!-- Marked.js for markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 1080px;
+            height: 1080px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .container {
+            width: 980px;
+            height: 980px;
+            background: white;
+            border-radius: 24px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            margin-bottom: 40px;
+        }
+        
+        .title {
+            font-size: 48px;
+            font-weight: 800;
+            color: #1a202c;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+        
+        .divider {
+            width: 80px;
+            height: 6px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 3px;
+        }
+        
+        #content-box {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        #content-box::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        #content-box::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        #content-box::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+        
+        .content {
+            font-size: 28px;
+            line-height: 1.6;
+            color: #2d3748;
+        }
+        
+        .content p {
+            margin-bottom: 20px;
+        }
+        
+        .content ul, .content ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .content li {
+            margin-bottom: 12px;
+        }
+        
+        .content strong {
+            color: #1a202c;
+            font-weight: 700;
+        }
+        
+        .content code:not([class*="language-"]) {
+            background: #f7fafc;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 24px;
+            color: #e53e3e;
+        }
+        
+        .content pre {
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .content pre code {
+            font-size: 20px !important;
+            line-height: 1.5;
+            font-family: 'Fira Code', 'Courier New', monospace;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .slide-number {
+            font-size: 24px;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .branding {
+            font-size: 20px;
+            color: #718096;
+            font-weight: 500;
+        }
+        
+        /* Responsif untuk kode panjang */
+        @media (max-width: 1080px) {
+            .content pre code {
+                font-size: 18px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">{title}</h1>
+            <div class="divider"></div>
+        </div>
+        
+        <div id="content-box">
+            <div id="content" class="content"></div>
+        </div>
+        
+        <div class="footer">
+            <div class="slide-number">{slide_num} / {total_slides}</div>
+            <div class="branding">@anandazukhruf</div>
+        </div>
+    </div>
+    
+    <script>
+        // Konfigurasi marked untuk parsing markdown
+        marked.setOptions({
+            breaks: true,
+            gfm: true,
+            highlight: function(code, lang) {
+                if (Prism.languages[lang]) {
+                    return Prism.highlight(code, Prism.languages[lang], lang);
+                }
+                return code;
+            }
+        });
+        
+        // Ambil content dari placeholder yang sudah di-escape
+        const rawContent = {content_raw};
+        
+        // Parse markdown ke HTML
+        const htmlContent = marked.parse(rawContent);
+        
+        // Render ke DOM
+        document.getElementById('content').innerHTML = htmlContent;
+        
+        // Re-highlight semua code blocks setelah DOM update
+        Prism.highlightAll();
+        
+        // Tambahkan class 'rendered' sebagai signal bahwa rendering selesai
+        setTimeout(() => {
+            document.getElementById('content-box').classList.add('rendered');
+        }, 100);
+    </script>
+</body>
+</html>
