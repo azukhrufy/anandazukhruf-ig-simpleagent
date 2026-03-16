@@ -88,7 +88,7 @@ def render_slides(slides_data):
     files = []
     total = len(slides_data)
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={'width': 1080, 'height': 1080})
         
         with open("template.html", "r", encoding="utf-8") as f:
