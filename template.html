@@ -61,11 +61,27 @@
         padding: 40px !important;
         border-radius: 20px !important;
         font-family: "Fira Code", monospace !important;
-        font-size: 28px !important;
+        font-size: 22px !important;
         margin: 20px 0 !important;
         border-left: 10px solid var(--accent) !important;
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
       }
+      /* pre[class*="language-"] {
+        background: var(--code-bg) !important;
+        padding: 40px !important;
+        border-radius: 20px !important;
+        font-family: "Fira Code", monospace !important;
+        font-size: 26px !important;
+        margin: 20px 0 !important;
+        border-left: 10px solid var(--accent) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+
+        white-space: pre-wrap !important;
+        word-break: break-all !important;
+        overflow-wrap: break-word !important;
+        max-height: 550px;
+        overflow: hidden;
+      } */
       .footer {
         position: absolute;
         bottom: 60px;
@@ -85,11 +101,11 @@
         font-weight: 800;
       }
       /* Responsif untuk kode panjang */
-        @media (max-width: 1080px) {
-            .content-box pre code {
-                font-size: 18px !important;
-            }
+      @media (max-width: 720px) {
+        .content-box pre code {
+          font-size: 16px !important;
         }
+      }
     </style>
   </head>
   <body>

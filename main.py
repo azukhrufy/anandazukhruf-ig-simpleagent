@@ -75,21 +75,31 @@ t1 = Task(description="Cari satu topik Full-Stack spesifik. Satu baris judul saj
 # )
 
 t2 = Task(
-    description="""Susun 7 slide carousel teknis dengan alur storytelling yang menarik dalam JSON.
+    description="""Susun 7 sampai 10 slide carousel teknis dengan alur storytelling yang menarik dalam JSON.
     
     ATURAN COPYWRITING (WAJIB):
     - Slide 1: Gunakan HOOK provokatif yang memancing klik (Pattern Interrupt).
-    - Slide 2-7: Penjelasan teknis yang mengalir dengan judul yang bikin penasaran.
+    - Slide 2-7 atau 2-10: Penjelasan teknis yang mengalir dengan judul yang bikin penasaran.
     
     ATURAN CAPTION (PENTING):
     - Buat caption minimal 250 karakter.
     - Isi caption harus merangkum isi carousel dengan gaya bahasa 'storytelling' yang edukatif.
     - Jelaskan 'Why' (mengapa topik ini penting) dan 'How' (bagaimana cara kerjanya).
     - Akhiri dengan Call to Action (CTA) seperti "Save post ini biar nggak lupa!" atau "Komen di bawah pendapatmu!".
-    - Tambahkan minimal 15 hashtag relevan di bagian akhir (Contoh: #webdev #javascript #codingindonesia dll).
+    - Tambahkan maksimal 5 hashtag relevan di bagian akhir (Contoh: #webdev #javascript #codingindonesia dll).
+
+    ATURAN KODE (SLIDE 4 & 5):
+    - Gunakan snippet koding yang "Mobile-First".
+    - MAKSIMAL 40 karakter per baris. Jika lebih, potong barisnya.
+    - MAKSIMAL 10 baris kode per slide.
+    - DILARANG menulis komentar di samping kode (misal: `code // komentar`). Letakkan komentar di baris atasnya saja.
+    - Buang Import Library yang tidak perlu. Fokus pada inti kode, bukan setup yang bertele-tele.
+    - Fokus pada LOGIKA INTI, buang boilerplate yang tidak perlu.
+    - Kelompokan kode dalam fungsi atau blok yang jelas, jangan buat satu blok kode panjang yang sulit dicerna.
+    - Contoh kasus dalam kode harus sederhana, tidak rumit, dan penjelasan yang ringkas.
+    - Jika blok terlalu panjang, pecah menjadi dua slide (4 & 5) dengan alur yang jelas (misal: Slide 4 untuk setup, Slide 5 untuk logika utama).
     
     ATURAN FORMAT:
-    - Slide 4 & 5 WAJIB berisi snippet kode praktis berformat Markdown.
     - OUTPUT JSON: {"slides": [{"title": "Judul Hook", "content": "Isi detail"}], "caption": "Isi caption panjang + hashtags"}""",
     expected_output='JSON murni dengan judul hook dan caption deskriptif yang kaya hashtag.',
     agent=writer,
@@ -210,6 +220,7 @@ if __name__ == "__main__":
         result = crew.kickoff()
         res_str = str(result).strip()
         
+        # json_match = re.search(r'(\{.*\})', res_str, re.DOTALL)
         json_match = re.search(r'(\{.*\})', res_str, re.DOTALL)
         if json_match:
             res_str = json_match.group(1)
