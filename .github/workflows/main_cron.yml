@@ -41,3 +41,4 @@ jobs:
         TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
         TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         OPENAI_API_KEY: "na"   # Bypass validasi CrewAI
+      

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Fira+Code:wght@400;500&display=swap");
+      :root {
+        --bg: #ffffff;
+        --text: #1a1a1a;
+        --accent: #3b82f6;
+        --code-bg: #1e1e1e;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        width: 1080px;
+        height: 1080px;
+        background: var(--bg);
+        font-family: "Inter", sans-serif;
+        padding: 90px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .header {
+        position: absolute;
+        top: 60px;
+        left: 90px;
+        right: 90px;
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+        color: #999;
+        font-size: 22px;
+      }
+      .title {
+        font-size: 72px;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 40px;
+      }
+      #content-box {
+        font-size: 38px;
+        line-height: 1.6;
+        color: #333;
+      }
+      pre[class*="language-"] {
+        background: var(--code-bg) !important;
+        padding: 40px !important;
+        border-radius: 20px !important;
+        font-family: "Fira Code", monospace !important;
+        font-size: 22px !important;
+        margin: 20px 0 !important;
+        border-left: 10px solid var(--accent) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+      }
+      /* pre[class*="language-"] {
+        background: var(--code-bg) !important;
+        padding: 40px !important;
+        border-radius: 20px !important;
+        font-family: "Fira Code", monospace !important;
+        font-size: 26px !important;
+        margin: 20px 0 !important;
+        border-left: 10px solid var(--accent) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+
+        white-space: pre-wrap !important;
+        word-break: break-all !important;
+        overflow-wrap: break-word !important;
+        max-height: 550px;
+        overflow: hidden;
+      } */
+      .footer {
+        position: absolute;
+        bottom: 60px;
+        left: 90px;
+        right: 90px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 26px;
+        color: #666;
+      }
+      .slide-counter {
+        background: #f0f0f0;
+        padding: 10px 25px;
+        border-radius: 50px;
+        color: var(--accent);
+        font-weight: 800;
+      }
+      /* Responsif untuk kode panjang */
+      @media (max-width: 720px) {
+        .content-box pre code {
+          font-size: 16px !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <span>TECH TIPS</span><span>[{slide_num}/{total_slides}]</span>
+    </div>
+    <div class="title">{title}</div>
+    <div id="content-box"></div>
+    <div class="footer">
+      <span>@anandazukhruf</span><span class="slide-counter">Swipe Left ⮕</span>
+    </div>
+
+    <script>
+      (function () {
+        // Ambil data Base64 dari Python
+        const b64Data = `{content_b64}`;
+        const target = document.getElementById("content-box");
+
+        if (b64Data) {
+          try {
+            // Decode Base64 kembali ke teks asli (aman dari karakter aneh)
+            const decodedText = decodeURIComponent(
+              escape(window.atob(b64Data))
+            );
+
+            // Render Markdown
+            target.innerHTML = marked.parse(decodedText);
+
+            // Jalankan pewarnaan kode Prism
+            if (window.Prism) {
+              Prism.highlightAll();
+            }
+
+            // Beri sinyal selesai ke Playwright
+            setTimeout(() => {
+              target.classList.add("rendered");
+            }, 200);
+          } catch (e) {
+            console.error("Decode error:", e);
+            target.innerHTML = "Error rendering content.";
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

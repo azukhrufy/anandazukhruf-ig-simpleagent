@@ -2,29 +2,37 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Library untuk Markdown & Syntax Highlighting -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://unpkg.com/undraw-js@1.0/index.min.js"></script>
     <link
       href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
       rel="stylesheet"
     />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Fira+Code:wght@400;500&display=swap");
+
       :root {
         --bg: #ffffff;
         --text: #1a1a1a;
-        --accent: #3b82f6;
+        --accent: #3b82f6; /* Blue */
         --code-bg: #1e1e1e;
+        --sub-text: #666;
       }
+
       * {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
       }
+
       body {
         width: 1080px;
-        height: 1080px;
+        height: 1440px;
         background: var(--bg);
         font-family: "Inter", sans-serif;
         padding: 90px;
@@ -34,6 +42,8 @@
         position: relative;
         overflow: hidden;
       }
+
+      /* Header */
       .header {
         position: absolute;
         top: 60px;
@@ -44,44 +54,77 @@
         font-weight: 700;
         color: #999;
         font-size: 22px;
+        letter-spacing: 2px;
       }
+
+      /* Title */
       .title {
         font-size: 72px;
         font-weight: 800;
         line-height: 1.1;
-        margin-bottom: 40px;
+        margin-bottom: 30px;
+        color: var(--text);
+        letter-spacing: -2px;
       }
+
+      /* Layout Wrapper */
+      .main-content {
+        display: flex;
+        align-items: center;
+        gap: 40px;
+        min-height: 400px;
+      }
+
       #content-box {
+        flex: 1;
         font-size: 38px;
-        line-height: 1.6;
+        line-height: 1.5;
         color: #333;
       }
+
+      /* Menyejajarkan Bullet Points dengan Paragraf */
+      #content-box ul,
+      #content-box ol {
+        padding-left: 45px; /* Sesuaikan agar bullet point sejajar dengan teks P */
+        margin-bottom: 20px;
+      }
+
+      #content-box li {
+        margin-bottom: 15px;
+      }
+
+      #content-box p {
+        margin-bottom: 25px;
+      }
+
+      /* Illustration Area */
+      #illustration-box {
+        flex: 0.8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      #illustration-box img {
+        max-width: 100%;
+        height: auto;
+        filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.05));
+      }
+
+      /* Code Block Styling */
       pre[class*="language-"] {
         background: var(--code-bg) !important;
         padding: 40px !important;
         border-radius: 20px !important;
         font-family: "Fira Code", monospace !important;
-        font-size: 22px !important;
+        font-size: 24px !important;
         margin: 20px 0 !important;
         border-left: 10px solid var(--accent) !important;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        width: 100%;
       }
-      /* pre[class*="language-"] {
-        background: var(--code-bg) !important;
-        padding: 40px !important;
-        border-radius: 20px !important;
-        font-family: "Fira Code", monospace !important;
-        font-size: 26px !important;
-        margin: 20px 0 !important;
-        border-left: 10px solid var(--accent) !important;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
 
-        white-space: pre-wrap !important;
-        word-break: break-all !important;
-        overflow-wrap: break-word !important;
-        max-height: 550px;
-        overflow: hidden;
-      } */
+      /* Footer */
       .footer {
         position: absolute;
         bottom: 60px;
@@ -91,8 +134,14 @@
         justify-content: space-between;
         align-items: center;
         font-size: 26px;
-        color: #666;
+        color: var(--sub-text);
       }
+
+      .username {
+        font-weight: 700;
+        color: var(--text);
+      }
+
       .slide-counter {
         background: #f0f0f0;
         padding: 10px 25px;
@@ -100,51 +149,91 @@
         color: var(--accent);
         font-weight: 800;
       }
-      /* Responsif untuk kode panjang */
-      @media (max-width: 720px) {
-        .content-box pre code {
-          font-size: 16px !important;
-        }
+
+      /* State: Jika Render Selesai */
+      #content-box.rendered {
+        border: none; /* Trigger untuk Playwright */
       }
     </style>
   </head>
   <body>
     <div class="header">
-      <span>TECH TIPS</span><span>[{slide_num}/{total_slides}]</span>
+      <span>PRODUCTIVITY TIPS</span>
+      <span>[{slide_num}/{total_slides}]</span>
     </div>
-    <div class="title">{title}</div>
-    <div id="content-box"></div>
+
+    <div class="title" id="title-text">{title}</div>
+
+    <div class="main-content" id="main-layout">
+      <div id="content-box"></div>
+      <div id="illustration-box">
+        <div id="undraw-container"></div>
+      </div>
+    </div>
+
     <div class="footer">
-      <span>@anandazukhruf</span><span class="slide-counter">Swipe Left ⮕</span>
+      <span class="username">@anandazukhruf</span>
+      <span class="slide-counter">Swipe Left ⮕</span>
     </div>
 
     <script>
       (function () {
-        // Ambil data Base64 dari Python
         const b64Data = `{content_b64}`;
+        const illustType = `{illustration_category}`;
+        const slideNum = parseInt(`{slide_num}`); // Ambil nomor slide dari Python
+
         const target = document.getElementById("content-box");
+        const illustBox = document.getElementById("illustration-box");
+        const undrawContainer = document.getElementById("undraw-container");
+        UndrawJS.init();
+
+        const slugify = (text) => {
+          if (!text) return "";
+
+          const cleaned = text
+            .toLowerCase()
+            .trim()
+            .replace(/[^\w\s-]/g, "") // Hapus karakter aneh
+            .replace(/[\s_-]+/g, " ") // Ganti underscore/dash/spasi ganda menjadi satu spasi saja
+            .trim();
+
+          // Mengubah menjadi Sentence case: "problem solving" -> "Problem solving"
+          return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+        };
 
         if (b64Data) {
           try {
-            // Decode Base64 kembali ke teks asli (aman dari karakter aneh)
             const decodedText = decodeURIComponent(
               escape(window.atob(b64Data))
             );
-
-            // Render Markdown
             target.innerHTML = marked.parse(decodedText);
 
-            // Jalankan pewarnaan kode Prism
+            const hasCode =
+              decodedText.includes("```") || target.querySelector("pre");
+            if (slideNum === 1 && !hasCode) {
+              const safeSlug = slugify(illustType);
+              undrawContainer.innerHTML = `<img data-ujs-name="${safeSlug}" data-ujs-color="#3b82f6" data-ujs-fall-img="Reading" />`;
+
+              illustBox.style.display = "flex";
+              target.style.width = "auto"; // Berbagi ruang dengan gambar
+            } else if (hasCode) {
+              illustBox.style.display = "none";
+              target.style.width = "100%";
+            } else {
+              illustBox.style.display = "none";
+              target.style.width = "100%";
+              target.style.flex = "none";
+            }
+
             if (window.Prism) {
               Prism.highlightAll();
             }
 
-            // Beri sinyal selesai ke Playwright
             setTimeout(() => {
               target.classList.add("rendered");
-            }, 200);
+            }, 500);
           } catch (e) {
-            console.error("Decode error:", e);
+            console.error(e);
             target.innerHTML = "Error rendering content.";
           }
         }
